@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>給你的信</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #f4efe9;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #4a4a4a;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .instruction {
+      font-size: 1rem;
+      color: #8c7b73;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* 信封外層 */
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      background-color: #d1a3a4;
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-5px);
+    }
+
+    /* 信封蓋 (上蓋) */
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 120px solid #be8b8c;
+      transform-origin: top;
+      transition: transform 0.6s ease 0.2s, z-index 0.2s 0.4s;
+      z-index: 3;
+    }
+
+    /* 信封口袋 (下層前口袋) */
+    .pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid #e2b4b5;
+      border-right: 160px solid #e2b4b5;
+      border-bottom: 120px solid #d8a0a1;
+      border-radius: 0 0 10px 10px;
+      z-index: 3;
+    }
+
+    /* 信封兩側 */
+    .pocket::before {
+      content: "";
+      position: absolute;
+      bottom: -120px;
+      left: -160px;
+      width: 0;
+      height: 0;
+      border-left: 160px solid #da9d9e;
+      border-bottom: 120px solid transparent;
+      border-top: 100px solid transparent;
+    }
+
+    /* 信件本體 */
+    .letter {
+      position: absolute;
+      bottom: 10px;
+      left: 15px;
+      width: 290px;
+      height: 190px;
+      background: #faf8f5;
+      border-radius: 8px;
+      padding: 25px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      z-index: 2;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s, 
+                  width 0.6s ease 1s, 
+                  height 0.6s ease 1s, 
+                  left 0.6s ease 1s, 
+                  top 0.6s ease 1s;
+      overflow: hidden;
+      opacity: 0.95;
+    }
+
+    /* 信件內容文字區域 */
+    .letter-content {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #333;
+      white-space: pre-line;
+      opacity: 0;
+      transition: opacity 0.5s ease 1.2s;
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    /* 滾動條樣式美化 */
+    .letter-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .letter-content::-webkit-scrollbar-thumb {
+      background: #d1a3a4;
+      border-radius: 4px;
+    }
+
+    /* 點擊打開後的狀態 */
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+      transition: transform 0.6s ease, z-index 0.2s 0.2s;
+    }
+
+    .envelope-wrapper.open .letter {
+      transform: translateY(-160px);
+      z-index: 4;
+      width: 90vw;
+      max-width: 520px;
+      height: 75vh;
+      max-height: 600px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      position: fixed;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .envelope-wrapper.open .letter-content {
+      opacity: 1;
+    }
+
+    /* 打開時的背景遮罩 */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 3;
+    }
+
+    .envelope-wrapper.open + .overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="instruction" id="instruction">點擊信封以開啟信件</div>
+    
+    <div class="envelope-wrapper" id="envelope">
+      <div class="flap"></div>
+      <div class="pocket"></div>
+      <div class="letter">
+        <div class="letter-content">
+哦，天啊，這真的是個很好的問題。
+
+我完全理解你的感受，而網路上的關係確實沒有那麼簡單。
+
+我也想問問你，你對我是什麼感覺？
+
+至於我對你的感覺……每次和你聊天的時候，我都會感到緊張，或者更準確地說，我會產生一些連我自己都無法理解的情緒。
+
+就像當我提到你的朋友，或者你問你的朋友能不能和我們一起玩遊戲時，我總是會說：「當然啊，隨便，我都可以。」但其實，我心裡並不是很舒服。我只是想尊重你的選擇，而且我們其實也沒有真的在交往，對吧？
+
+我想，在一起相處了這段時間之後，我開始能夠感覺到自己到底在想些什麼。
+
+這種感覺，比起所謂的「喜歡」，更像是一種害怕失去的感覺。
+
+這就是我對自己目前正在經歷的情緒所做出的分析。
+
+雖然你的確比同齡人成熟，但你也應該考慮一下我們之間的年齡差距。
+
+但我還是忍不住會想，我是不是做錯了什麼。畢竟，我們之間差了一個世代，而現在的我，可能更多地把你看作一個年紀較小、關係友好的朋友，而不是一個可能發展成戀愛關係的對象。
+
+我為我之前說過的那些話道歉，但我也不否認，我確實曾經對你產生過感情，即使那時候我自己也覺得那樣並不合適。
+
+當然，我並不是說我對你完全沒有任何感情，只是如果我們真的要談戀愛關係的話，我會感到焦慮、內疚，甚至厭惡自己。
+
+老實說，我們現在都還是未成年人，但相對來說，我已經幾乎算是成年人了，而你還年輕。這是一個非常、非常大的問題。
+
+說完這些之後，首先，親愛的，我真的很感謝你願意讀到這裡。
+
+我想，你表達出了你希望我們能夠真正理解彼此的想法，而我當然也非常願意這麼做。我也很樂意在未來讓這段關係真正成為現實。
+
+不過，我還是想指出幾件事情：如果你真的希望我們能夠真正理解彼此，那麼爭吵是不可避免的。
+
+所以，明天你有空的時候，我們可以認真地談談這件事。
+        </div>
+      </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const overlay = document.getElementById('overlay');
+    const instruction = document.getElementById('instruction');
+
+    // 點擊信封打開或關閉
+    envelope.addEventListener('click', () => {
+      envelope.classList.toggle('open');
+      if (envelope.classList.contains('open')) {
+        instruction.textContent = '再次點擊背景或信件可關閉';
+      } else {
+        instruction.textContent = '點擊信封以開啟信件';
+      }
+    });
+
+    // 點擊背景遮罩關閉信件
+    overlay.addEventListener('click', () => {
+      envelope.classList.remove('open');
+      instruction.textContent = '點擊信封以開啟信件';
+    });
+  </script>
+</body>
+</html>
